@@ -1,162 +1,176 @@
-# 🤖 Agentic Job Copilot
+# 🤖 Agentic AI Job Copilot
 
-An AI-powered job search assistant that analyzes a user's resume, retrieves real job listings through MCP, and compares selected jobs against the candidate's resume.
+An AI-powered job-search and resume-matching application that helps candidates discover relevant opportunities and understand how their experience aligns with a job description.
 
-## Features
+> **Project focus:** Python backend engineering, LLM integration, workflow orchestration, and Model Context Protocol (MCP).
 
-- Resume analysis using an LLM
-- Real job search using MCP + Adzuna
-- Real job listing links for View / Apply
-- Resume-to-job match analysis
-- Match score, matching skills, missing skills, and recommendations
-- FastAPI backend
-- Streamlit frontend
-- Automated tests with pytest
+## What it does
+
+- Parses and analyzes an uploaded resume using an LLM-backed service.
+- Searches live job listings through an MCP client connected to an Adzuna-backed MCP server.
+- Presents job listings with their original application links.
+- Compares a selected job description with the candidate's resume.
+- Returns a match score, relevant skills, skill gaps, and improvement recommendations.
+- Separates the Streamlit user interface from the FastAPI backend.
+- Includes automated tests with pytest.
 
 ## Architecture
 
+```mermaid
+flowchart TD
+    U[Candidate] --> UI[Streamlit UI]
+    UI --> API[FastAPI Backend]
+    API --> RA[Resume Analysis Service]
+    API --> JS[Job Search Workflow]
+    API --> JM[Job Match Workflow]
+    RA --> LLM[LLM Client]
+    JM --> LG[LangGraph Match Flow]
+    LG --> LLM
+    JS --> MC[MCP Client]
+    MC --> MS[MCP Server]
+    MS --> AD[Adzuna API]
+    AD --> RESULTS[Normalized Job Listings]
+    RESULTS --> UI
+    LLM --> MATCH[Match Score, Skills & Gaps]
+    MATCH --> UI
+```
+
+### Main technologies
+
+| Area | Technologies |
+|---|---|
+| Language | Python |
+| API | FastAPI, Uvicorn |
+| UI | Streamlit |
+| Orchestration | LangGraph |
+| Tool integration | MCP |
+| LLM | Google Gemini (configurable through the LLM client) |
+| Validation | Pydantic |
+| Job data | Adzuna API |
+| Testing | pytest |
+
+## Repository structure
+
 ```text
-                    Streamlit
-                        |
-                      FastAPI
-                 _______|_______
-                |               |
-                v               v
-        Resume Analysis     Job Search
-                |               |
-                v               v
-               LLM          MCP Client
-                                |
-                                v
-                           MCP Server
-                                |
-                                v
-                           Adzuna API
-                                |
-                                v
-                         Real Job Listings
-                                |
-                                v
-                         View / Apply
-                                |
-                                v
-                         Analyze Match
-                                |
-                                v
-                              LLM
-                                |
-                                v
-                    Score + Skills + Gaps
-
-Tech Stack
-Python
-FastAPI
-Streamlit
-LangGraph
-MCP
-Pydantic
-Gemini
-Adzuna API
-pytest
-Project Structure
 app/
-├── api/
-├── mcp/
-├── models/
-├── prompts/
-├── services/
-├── workflows/
-├── config.py
-├── llm.py
-├── llm_factory.py
-├── dev_llm.py
-└── resume_parser.py
-
+  api/             # FastAPI routes
+  mcp/             # MCP client and server
+  models/          # Typed application models
+  prompts/         # Prompt assets
+  services/        # Resume and job-match services
+  workflows/       # LangGraph workflows
+  config.py
+  llm.py
+  llm_factory.py
+  resume_parser.py
 frontend/
-└── app.py
+  app.py            # Streamlit interface
+tests/              # Automated tests
+data/               # Sample/demo data
+docs/               # Architecture notes
+```
 
-tests/
-└── test_*.py
+## Run locally
 
-data/
-├── sample_resume.pdf
-└── sample_resume.txt
-Setup
+### 1. Clone and install
 
-Clone the repository:
-
-git clone https://github.com/yash22332/agentic-job-copilot.git
-cd agentic-job-copilot
-
-Create and activate a virtual environment:
-
-Windows
+```bash
+git clone https://github.com/yash22332/Agentic-AI-Job-Copilot.git
+cd Agentic-AI-Job-Copilot
 python -m venv .venv
-.venv\Scripts\activate
+```
+
+Activate the environment:
+
+```powershell
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+```
 
 Install dependencies:
 
+```bash
 pip install -r requirements.txt
-Environment Variables
+```
 
-Create a .env file:
+### 2. Configure environment
 
-GEMINI_API_KEY=
+Create a `.env` file in the project root. Use the variable names expected by `app/config.py`.
+
+Example based on the current project configuration:
+
+```env
 LLM_PROVIDER=gemini
-LLM_MODEL=gemini-3.6-flash
+LLM_MODEL=your-supported-gemini-model
 LLM_MODE=fake
+GEMINI_API_KEY=
 
 ADZUNA_APP_ID=
 ADZUNA_APP_KEY=
-LLM Modes
+```
 
-For development:
+- Keep `LLM_MODE=fake` for deterministic development/testing without live LLM calls.
+- Set `LLM_MODE=real` and provide a valid Gemini API key to use live model responses.
+- Configure Adzuna credentials to enable live job search.
+- Never commit API keys, personal resumes, or local `.env` files.
 
-LLM_MODE=fake
+### 3. Start the backend
 
-This uses deterministic development responses and does not consume Gemini API quota.
-
-For real LLM usage:
-
-LLM_MODE=real
-
-Make sure a valid Gemini API key is configured.
-
-Run Tests
-python -m pytest
-Run the Application
-
-Start the FastAPI backend:
-
+```bash
 python -m uvicorn app.api.app:app --reload
+```
 
-In another terminal, start Streamlit:
+### 4. Start the frontend
 
+In a second terminal:
+
+```bash
 streamlit run frontend/app.py
+```
 
-Open:
+Open the local Streamlit URL printed in the terminal (typically `http://localhost:8501`).
 
-http://localhost:8501
-How It Works
-Upload a resume.
-Analyze the resume.
-Enter a job title, location, and optional skills.
-Search real job listings through MCP and Adzuna.
-Open the original listing using View / Apply.
-Click Analyze Match on a selected job.
-The system compares the resume with the job description and returns a match score, matching skills, missing skills, and recommendations.
-MCP
+### 5. Run tests
 
-The application keeps external job access behind an MCP client/server boundary.
+```bash
+python -m pytest
+```
 
-The MCP tool:
+## How the workflow works
 
-search_jobs(query, location)
+1. Upload a resume and run resume analysis.
+2. Enter a role and location to search for opportunities.
+3. The job-search workflow calls the MCP client, which requests normalized listings from the MCP server.
+4. The MCP server queries Adzuna and returns job details and source links.
+5. Select a job and run the resume-to-job comparison workflow.
+6. Review the match score, overlapping skills, missing skills, and suggested improvements.
 
-retrieves job listings from Adzuna and returns normalized job data to the application.
+## Engineering concepts demonstrated
 
-Notes
-Adzuna credentials are required for real job search.
-Gemini credentials are required for real LLM mode.
-.env should never be committed to Git.
-Runtime uploaded resumes are stored temporarily and cleaned up after processing.
+- Service-oriented Python application structure
+- REST API development with FastAPI
+- LLM client abstraction and configurable development mode
+- LangGraph stateful workflow and conditional routing
+- MCP client/server separation for external tool access
+- External API integration and normalized response handling
+- Typed data models and automated tests
+
+## Current scope and notes
+
+- Live job search requires valid Adzuna credentials.
+- Live LLM analysis requires the configured provider credentials and model access.
+- The fake LLM mode is intended for development and test flows; it is not a substitute for evaluating real model output.
+- This repository documents the current implementation; deployment, authentication, and production-scale observability should be treated as future work unless separately implemented.
+
+## Author
+
+**Yash Gupta**  
+[GitHub](https://github.com/yash22332)
+
+---
+If you find this project useful, feel free to explore the code and share feedback.
